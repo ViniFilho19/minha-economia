@@ -1,0 +1,7 @@
+# Seus dados e configurações (não vão para o GitHub)
+dados-sincronizados.json
+dados-sincronizados.json.tmp
+backups/
+publicar/
+publicar.zip
+__pycache__/

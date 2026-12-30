@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Controle financeiro</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#003049">
+  <link rel="icon" href="icones/icone-192.png">
+  <link rel="apple-touch-icon" href="icones/icone-180.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Finanças">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+</head>
+<body>
+  <!-- Tela de entrada (só aparece quando a nuvem está ligada e ninguém entrou) -->
+  <div class="tela-login" id="telaLogin" hidden>
+    <div class="login-caixa">
+      <img src="icones/icone-192.png" alt="" width="72" height="72">
+      <h1>Controle <b>financeiro</b></h1>
+      <p>Entre com a sua conta do Google para ver e salvar seus dados. Só a sua conta tem acesso.</p>
+      <button class="btn vermelho" id="btnEntrar" type="button">Entrar com o Google</button>
+      <p class="login-msg" id="loginMsg" hidden></p>
+    </div>
+  </div>
+  <aside class="lateral">
+    <div class="marca"><span class="losango">◆</span> Controle <b>financeiro</b></div>
+    <button type="button" class="hamburguer" id="btnMenu" aria-label="Abrir menu" aria-expanded="false" aria-controls="menuPrincipal"><span></span><span></span><span></span></button>
+    <nav class="menu" id="menuPrincipal">
+      <a href="#" data-view="mov" class="ativo"><span class="ico">▤</span> Movimentações</a>
+      <a href="#" data-view="prev"><span class="ico">◔</span> Previsão e simulador</a>
+      <a href="#" data-view="div"><span class="ico">◈</span> Dívidas</a>
+      <a href="#" data-view="backup"><span class="ico">⇩</span> Backup</a>
+    </nav>
+  </aside>
+
+  <div class="conteudo">
+    <header class="barra-topo">
+      <h1 id="tituloView">Movimentações financeiras</h1>
+      <div class="barra-acoes">
+        <span class="sync-status" id="syncStatus" role="status"></span>
+        <span class="hoje" id="hojeLabel"></span>
+        <button class="btn vermelho" id="btnNovo">+ Novo lançamento</button>
+      </div>
+    </header>
+
+    <!-- ============ Movimentações ============ -->
+    <section class="view" id="view-mov">
+      <div class="resumo cartao">
+        <div class="resumo-saldo">
+          <span class="conta-pill">Conta principal</span>
+          <label class="saldo-input">
+            <span>R$</span>
+            <input id="saldoAtual" type="number" step="0.01" title="Clique para atualizar com o saldo do banco">
+          </label>
+          <small id="saldoInfo">SALDO ATUAL</small>
+        </div>
+        <div class="resumo-barras" id="barras"></div>
+      </div>
+
+      <div class="periodo">
+        <div class="ano">
+          <button id="anoAnt" aria-label="Ano anterior">‹</button>
+          <span id="anoLabel"></span>
+          <button id="anoProx" aria-label="Próximo ano">›</button>
+        </div>
+        <div class="meses" id="meses"></div>
+      </div>
+
+      <div class="blocos" id="blocos">
+
+      <!-- ===== Entradas: o que vai cair na conta ===== -->
+      <div class="cartao bloco bloco-entradas">
+        <div class="bloco-topo">
+          <h2><span class="bolinha ent"></span>Entradas </h2>
+          <div class="ferramentas">
+            <button class="btn" id="btnAddEnt">+ Nova entrada</button>
+            <button class="btn sec" id="btnReceber">Marcar como recebido</button>
+            <button class="btn sec perigo" id="btnRemoverEnt">Excluir</button>
+          </div>
+        </div>
+        <div class="abas-linha" id="abasEnt">
+          <button data-filtro="todas" class="ativa">Todas</button>
+          <button data-filtro="salario">Salário</button>
+          <button data-filtro="extras">Extras</button>
+        </div>
+        <div class="tabela-wrap">
+          <table class="grade">
+            <thead>
+              <tr>
+                <th class="chk"><input type="checkbox" id="chkTodosEnt" aria-label="Selecionar todas as entradas"></th>
+                <th>Data</th>
+                <th>Descrição</th>
+                <th class="num">Valor</th>
+                <th>Categoria</th>
+                <th>Comentário</th>
+                <th class="num">Saldo previsto</th>
+                <th class="centro">Recebido</th>
+              </tr>
+            </thead>
+            <tbody id="corpoEnt"></tbody>
+          </table>
+        </div>
+        <div class="rodape-tabela" id="rodapeEnt"></div>
+      </div>
+
+      <!-- ===== Contas a pagar: o que vai sair ===== -->
+      <div class="cartao bloco bloco-saidas">
+        <div class="bloco-topo">
+          <h2><span class="bolinha sai"></span>Contas a pagar </h2>
+          <div class="ferramentas">
+            <button class="btn" id="btnAdd">+ Nova conta</button>
+            <button class="btn sec" id="btnPagar">Marcar como pago</button>
+            <button class="btn sec perigo" id="btnRemover">Excluir</button>
+          </div>
+        </div>
+        <div class="abas-linha" id="abasMov">
+          <button data-filtro="todas" class="ativa">Todas</button>
+          <button data-filtro="fixas">Fixas</button>
+          <button data-filtro="variaveis">Variáveis</button>
+          <button data-filtro="parceladas">Parceladas</button>
+          <span class="legenda"><i class="faixa pend"></i>Pendente <i class="faixa ok"></i>Pago</span>
+        </div>
+        <div class="tabela-wrap">
+          <table class="grade">
+            <thead>
+              <tr>
+                <th class="chk"><input type="checkbox" id="chkTodos" aria-label="Selecionar todas as contas"></th>
+                <th>Vencimento</th>
+                <th>Descrição</th>
+                <th class="num">Valor</th>
+                <th>Categoria</th>
+                <th>Comentário</th>
+                <th class="num">Saldo previsto</th>
+                <th class="centro">Pago</th>
+              </tr>
+            </thead>
+            <tbody id="corpoMov"></tbody>
+          </table>
+        </div>
+        <div class="rodape-tabela" id="rodapeTabela"></div>
+      </div>
+      </div>
+    </section>
+
+    <!-- ============ Previsão e simulador ============ -->
+    <section class="view" id="view-prev" hidden>
+      <div class="cartao guia">
+        <h2>Como usar esta aba</h2>
+        <ol class="guia-passos">
+          <li><b>Resumo do mês</b><span>Os números principais do mês escolhido em Movimentações.</span></li>
+          <li><b>Saldo nos próximos 6 meses</b><span>Quanto vai ter na conta, dia a dia. Se a linha cair na faixa vermelha, vai faltar dinheiro.</span></li>
+          <li><b>E se eu gastar?</b><span>Digite um valor e um dia: o sistema diz se dá para gastar sem ficar no vermelho depois.</span></li>
+          <li><b>Investimentos</b><span>Quanto você vai juntar ao longo do tempo, com uma estimativa do rendimento.</span></li>
+        </ol>
+      </div>
+
+      <h3 class="secao"><span>1</span> Resumo de <em id="resumoMes"></em></h3>
+      <div class="kpis" id="kpis"></div>
+
+      <h3 class="secao"><span>2</span> Saldo nos próximos 6 meses</h3>
+      <div class="cartao">
+        <p class="dica explica">Cada degrau é uma entrada (sobe) ou uma conta (desce), na data em que vence. Parte do <b>saldo atual</b> e só conta o que ainda não foi pago.</p>
+        <div id="grafico"></div>
+        <p id="graficoInfo" class="dica"></p>
+      </div>
+
+      <div class="duas-col">
+        <div>
+          <h3 class="secao"><span>3</span> E se eu gastar?</h3>
+          <div class="cartao destaque-vermelho">
+            <p class="dica explica">Teste um gasto antes de fazer. Nada muda nas suas contas até você clicar em adicionar.</p>
+            <div class="form-grid">
+              <label>Quanto quero gastar <input id="simValor" type="number" step="0.01" min="0"></label>
+              <label>Em que dia <input id="simData" type="date"></label>
+              <label class="largo">Com o quê (opcional) <input id="simDesc" placeholder="ex.: tênis, saída com amigos"></label>
+            </div>
+            <div id="simResultado" class="sim-resultado"></div>
+            <button class="btn sec" id="simAdicionar" hidden>Vou gastar mesmo: adicionar como despesa</button>
+          </div>
+        </div>
+        <div>
+          <h3 class="secao"><span>·</span> Para onde vai o dinheiro <em id="catMes"></em></h3>
+          <div class="cartao">
+            <div id="categorias"></div>
+          </div>
+        </div>
+      </div>
+
+      <h3 class="secao"><span>4</span> Investimentos</h3>
+      <div class="kpis" id="kpisInv"></div>
+      <div class="cartao destaque-azul">
+        <div class="inv-topo">
+          <div>
+            <h2>Quanto você vai juntar</h2>
+            <p class="dica explica">Soma os depósitos de <b>Investimento</b> das suas contas e calcula o rendimento mês a mês (juros sobre juros).</p>
+          </div>
+          <div class="inv-controles">
+            <label>Já tenho investido (R$) <input id="invInicial" type="number" step="0.01" min="0"></label>
+            <div class="seg" id="invPrazo" role="group" aria-label="Prazo">
+              <button type="button" data-anos="1">1 ano</button><button type="button" data-anos="2">2 anos</button><button type="button" data-anos="5">5 anos</button>
+            </div>
+          </div>
+        </div>
+        <div class="onde-investir">
+          <div class="oi-controles">
+            <label>Onde investir
+              <select id="invTipo">
+                <option value="cdb100">CDB 100% do CDI</option>
+                <option value="cdb110">CDB 110% do CDI</option>
+                <option value="lci">LCI / LCA (sem imposto)</option>
+                <option value="selic">Tesouro Selic</option>
+                <option value="poup">Poupança</option>
+                <option value="custom">Outro (eu digito a taxa)</option>
+              </select>
+            </label>
+            <label class="so-cdi">% do CDI <input id="invPct" type="number" step="1" min="0"></label>
+            <label class="so-cdi">CDI ao ano (%) <input id="invCDI" type="number" step="0.1" min="0" title="Taxa básica que os CDBs seguem. Confira o valor atual no app do seu banco"></label>
+            <label class="so-custom">Rende (%) <input id="invTaxa" type="number" step="0.01" min="0"></label>
+            <div class="seg so-custom" id="invUnidade" role="group" aria-label="Unidade da taxa">
+              <button type="button" data-u="mes">ao mês</button><button type="button" data-u="ano">ao ano</button>
+            </div>
+          </div>
+          <div class="oi-taxa" id="invTaxaInfo"></div>
+        </div>
+        <div id="graficoInv"></div>
+        <div class="legenda-inv"><span><i class="l-total"></i>Total estimado (com rendimento)</span><span><i class="l-dep"></i>Só o que você depositou</span><span id="legExtra" hidden><i class="l-extra"></i>Com o valor a mais</span></div>
+        <p class="dica" id="graficoInvInfo"></p>
+      </div>
+      <div class="duas-col">
+        <div class="cartao">
+          <h2>E se eu investir mais?</h2>
+          <p class="dica explica">Dá para tirar uma parte do lazer ou do que sobrar no mês. Teste aqui: suas contas continuam como estão.</p>
+          <div class="form-grid">
+            <label>A mais por mês (R$) <input id="invExtra" type="number" step="10" min="0" placeholder="ex.: 100"></label>
+            <label>A partir de <input id="invExtraDe" type="month"></label>
+          </div>
+          <div id="invExtraRes" class="sim-resultado"></div>
+          <p class="dica">Investiu a mais num mês? Lance uma despesa com a categoria <b>Investimento</b>: ela entra aqui automaticamente.</p>
+        </div>
+        <div class="cartao">
+          <h2>Comparar onde investir <small id="invCompPrazo"></small></h2>
+          <p class="dica explica">Os mesmos depósitos em cada tipo de investimento, já sem imposto. Clique numa linha para escolher.</p>
+          <div class="tabela-wrap"><table class="grade compacta" id="tabelaTipos"></table></div>
+          <h2 class="mt">Mês a mês <small id="invTabAno"></small></h2>
+          <div class="tabela-wrap"><table class="grade compacta" id="tabelaInv"></table></div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ============ Dívidas ============ -->
+    <section class="view" id="view-div" hidden>
+      <h3 class="secao"><span>1</span> Minhas dívidas</h3>
+      <div class="kpis" id="kpisDiv"></div>
+      <div class="cartao destaque-vermelho">
+        <div class="ferramentas">
+          <button class="btn vermelho" id="btnNovaDivida">+ Nova dívida</button>
+          <span class="dica">Anote tudo o que você deve. As que você paga por conta própria podem entrar nas Contas a pagar e na previsão.</span>
+        </div>
+        <div class="tabela-wrap"><table class="grade" id="tabelaDividas"></table></div>
+      </div>
+
+      <h3 class="secao"><span>2</span> Plano para sair das dívidas</h3>
+      <div class="cartao destaque-vermelho">
+        <div class="inv-topo">
+          <div>
+            <h2>Como funciona</h2>
+            <p class="dica explica">Todo mês você fica com um <b>lazer mínimo</b> e <b>separa o resto da sobra</b> (por exemplo numa caixinha). Quando o dinheiro separado chega no valor da próxima dívida da fila, você paga à vista. O investimento continua igual.</p>
+          </div>
+          <div class="inv-controles">
+            <label>Lazer mínimo por mês (R$) <input id="planoLazer" type="number" step="10" min="0"></label>
+          </div>
+        </div>
+        <div class="plano-lancar" id="planoLancar">
+          <span id="planoStatus"></span>
+          <button type="button" class="btn" id="btnLancarPlano">Lançar nas Movimentações</button>
+          <button type="button" class="btn sec perigo" id="btnTirarPlano" hidden>Tirar das Movimentações</button>
+        </div>
+        <div class="plano-grid">
+          <div>
+            <h4 class="sub">Ordem de pagamento <small>(use as setas para mudar)</small></h4>
+            <ol class="fila-dividas" id="planoFila"></ol>
+          </div>
+          <div>
+            <h4 class="sub">Resultado</h4>
+            <div class="kpis kpis-plano" id="planoKpis"></div>
+            <div id="planoMarcos" class="marcos"></div>
+          </div>
+        </div>
+      </div>
+      <div class="cartao">
+        <h2>Mês a mês do plano</h2>
+        <p class="dica explica">Barras azuis: dinheiro separado esperando a próxima dívida. Linha vermelha: quanto ainda falta pagar. Passe o mouse para ver os detalhes.</p>
+        <div id="graficoPlano"></div>
+        <div class="legenda-inv"><span><i class="l-barra"></i>Separado (acumulado)</span><span><i class="l-falta"></i>Ainda falta pagar</span><span><i class="l-pago"></i>Mês em que paga uma dívida</span></div>
+        <div class="tabela-wrap"><table class="grade compacta" id="tabelaPlano"></table></div>
+      </div>
+    </section>
+
+    <!-- ============ Backup ============ -->
+    <section class="view" id="view-backup" hidden>
+      <div class="cartao">
+        <h2>Backup</h2>
+        <p class="dica">Exporte um arquivo de vez em quando para não perder nada.</p>
+        <div class="recuperar" id="blocoRecuperar" hidden>
+          <h2>Dados que estavam neste aparelho</h2>
+          <p class="dica">Ao entrar na nuvem, este aparelho passou a usar os dados de lá. Os que estavam aqui antes foram guardados: <b id="recuperarResumo"></b></p>
+          <button class="btn vermelho" id="btnRecuperar" type="button">Usar estes dados (e enviar para a nuvem)</button>
+        </div>
+        <div class="conta-nuvem" id="contaNuvem" hidden>
+          <h2 class="mt">Sua conta</h2>
+          <p class="dica">Dados salvos na nuvem com a conta <b id="contaEmail"></b>. Qualquer aparelho em que você entrar com ela mostra os mesmos dados.</p>
+          <button class="btn sec" id="btnSair" type="button">Sair da conta</button>
+        </div>
+        <h2 class="mt">Usar no PC e no celular</h2>
+        <ol class="passos-sync">
+          <li>No PC, dê dois cliques em <b>iniciar-servidor.bat</b> (na pasta do sistema) e deixe a janela preta aberta.</li>
+          <li>No PC, abra <b>http://localhost:5600</b>.</li>
+          <li>No celular, conectado na mesma rede do PC, abra o endereço "No celular" que aparece na janela preta (algo como http://192.168.0.10:5600).</li>
+        </ol>
+        <p class="dica">O selo no topo mostra a situação: <b>Sincronizado</b> (tudo igual nos dois), <b>Sem conexão</b> (salvo aqui e enviado quando o servidor voltar) ou <b>Só neste aparelho</b> (servidor desligado).</p>
+        <div class="ferramentas">
+          <button class="btn" id="exportar">Exportar backup</button>
+          <label class="btn sec">Importar backup<input type="file" id="importar" accept="application/json" hidden></label>
+          <button class="btn sec perigo" id="resetar">Apagar tudo e recomeçar</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ============ Janela de lançamento ============ -->
+  <dialog id="modal">
+    <form id="formLanc" method="dialog">
+      <h2 id="modalTitulo">Novo lançamento</h2>
+      <div class="tipo-toggle">
+        <label><input type="radio" name="tipo" value="saida" checked><span>Despesa</span></label>
+        <label><input type="radio" name="tipo" value="entrada"><span>Entrada</span></label>
+      </div>
+      <div class="escopo" id="campoEscopo" hidden>
+        <span>Aplicar a mudança em:</span>
+        <label><input type="radio" name="escopo" value="mes" checked> Só neste mês <b id="escopoMes"></b></label>
+        <label><input type="radio" name="escopo" value="todos"> Todos os meses</label>
+      </div>
+      <div class="form-grid">
+        <label class="largo">Descrição <input name="descricao" required></label>
+        <label>Valor (R$) <input name="valor" type="number" step="0.01" min="0" required></label>
+        <label>Vencimento <input name="data" type="date" required></label>
+        <label>Categoria <input name="categoria" list="listaCategorias" required></label>
+        <label class="linha-check"><input type="checkbox" name="fixa" id="chkFixa"> Repete todo mês</label>
+        <label class="linha-check largo" id="campoFerias" hidden><input type="checkbox" name="ferias" id="chkFerias"> <span>Usar o dinheiro das férias <small>(entra na conta de fevereiro, não na de <span id="feriasMesAtual">janeiro</span>)</small></span></label>
+        <label id="campoParcelas" hidden>Nº de parcelas <input name="parcelas" type="number" min="1" placeholder="vazio = sem fim"></label>
+        <label class="largo">Comentário <input name="comentario" placeholder="Anote algo para se organizar"></label>
+        <label class="linha-check largo" id="campoComentTodos" hidden><input type="checkbox" id="chkComentTodos"> <span>Repetir o comentário em todos os meses <small id="comentTodosDica"></small></span></label>
+      </div>
+      <div class="modal-acoes">
+        <button type="button" class="btn sec perigo" id="modalExcluir" hidden>Excluir</button>
+        <button type="button" class="btn sec" id="modalCancelar">Cancelar</button>
+        <button type="submit" class="btn" id="modalSalvar">Salvar</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="janelaDivida">
+    <form id="formDivida" method="dialog">
+      <h2 id="divTitulo">Nova dívida</h2>
+      <div class="form-grid">
+        <label class="largo">Com quem / o quê <input name="nome" required placeholder="ex.: cartão de crédito, empréstimo, loja"></label>
+        <div class="largo forma-pag">
+          <span>Situação</span>
+          <label><input type="radio" name="forma" value="aberta"> <b>Em aberto</b>: atrasada, ainda vou negociar</label>
+          <label><input type="radio" name="forma" value="contas" checked> Parcelada e eu pago: lançar as parcelas nas <b>Contas a pagar</b></label>
+          <label><input type="radio" name="forma" value="salario"> É descontada do salário (só acompanhar aqui)</label>
+          <label><input type="radio" name="forma" value="anotar"> Parcelada, só quero anotar por enquanto</label>
+          <label><input type="radio" name="forma" value="quitada"> <b>Quitada</b> ✓ já paguei tudo</label>
+        </div>
+        <label class="so-aberta">Valor da dívida (R$) <input name="original" type="number" step="0.01" min="0" placeholder="o valor cheio, sem desconto"></label>
+        <label class="so-aberta">Oferta para quitar (R$) <input name="oferta" type="number" step="0.01" min="0" placeholder="valor com desconto"></label>
+        <label class="linha-check largo so-aberta"><input type="checkbox" name="negativada"> Está negativada no CPF (nome sujo)</label>
+        <label class="so-parcelada">Valor da parcela (R$) <input name="parcela" type="number" step="0.01" min="0"></label>
+        <label class="so-parcelada">Parcelas que faltam <input name="faltam" type="number" min="1" placeholder="vazio = não sei / sem prazo"></label>
+        <label class="so-parcelada">Próxima parcela vence em <input name="proxima" type="date"></label>
+        <label class="so-parcelada">Juros ao mês (%) <input name="juros" type="number" step="0.01" min="0" placeholder="opcional"></label>
+        <label class="largo so-parcelada">Valor para quitar hoje (R$) <input name="quitar" type="number" step="0.01" min="0" placeholder="opcional: quanto pediriam para pagar tudo de uma vez"></label>
+        <label class="largo">Comentário <input name="comentario" placeholder="ex.: renegociar, juros altos"></label>
+      </div>
+      <div class="modal-acoes">
+        <button type="button" class="btn sec perigo" id="divExcluir" hidden>Excluir</button>
+        <button type="button" class="btn sec" id="divCancelar">Cancelar</button>
+        <button type="submit" class="btn">Salvar</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="janelaExcluir">
+    <form id="formExcluir" method="dialog">
+      <h2 id="exclTitulo">Excluir</h2>
+      <p id="exclTexto" class="excl-texto"></p>
+      <div class="excl-opcoes" id="exclOpcoes" hidden>
+        <span id="exclFixasTxt">Essa conta se repete. Excluir:</span>
+        <label><input type="radio" name="alcance" value="mes" checked> <span><b>Só neste mês</b> <small id="exclMesTxt"></small></span></label>
+        <label><input type="radio" name="alcance" value="diante"> <span><b>Deste mês em diante</b> <small>os meses anteriores ficam como estão</small></span></label>
+        <label><input type="radio" name="alcance" value="todos"> <span><b>Todos os meses</b> <small>apaga a conta inteira</small></span></label>
+      </div>
+      <label class="excl-saldo" id="exclSaldo" hidden><input type="checkbox" id="chkExclSaldo" checked> <span id="exclSaldoTxt"></span></label>
+      <div class="modal-acoes">
+        <button type="button" class="btn sec" id="exclCancelar">Cancelar</button>
+        <button type="submit" class="btn vermelho" id="exclConfirmar">Excluir</button>
+      </div>
+    </form>
+  </dialog>
+  <datalist id="listaCategorias"></datalist>
+
+  <div id="toast" role="status"></div>
+  <script src="firebase-config.js"></script>
+  <script src="nucleo.js"></script>
+  <script src="dados.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

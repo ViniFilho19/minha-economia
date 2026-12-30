@@ -1,0 +1,12 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Cada conta só lê e grava os próprios dados (financas/{uid} e as cópias dentro dele).
+    // Troque SEU_EMAIL@gmail.com pelo seu e-mail: assim nenhuma outra conta consegue usar.
+    match /financas/{uid}/{documento=**} {
+      allow read, write: if request.auth != null
+        && request.auth.uid == uid
+        && request.auth.token.email == 'SEU_EMAIL@gmail.com';
+    }
+  }
+}
